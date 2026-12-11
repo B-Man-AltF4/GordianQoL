@@ -1,0 +1,4 @@
+# Build output and packaged downloads (published as GitHub Releases, not committed)
+bin/
+release/
+*.zip
