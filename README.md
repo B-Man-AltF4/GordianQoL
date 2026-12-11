@@ -6,6 +6,22 @@ One DLL with its own in-game settings menu. It adds quality-of-life changes, adj
 
 Click **Mods** in the top-right corner of the main menu, or press **F8** at any time, including mid-run. The menu has four tabs: Quality of Life, Loot, XP and Solo. Each feature has an on/off switch, and the numbers are set with sliders and +/- buttons. Changes apply immediately (loot changes from the next reward screen) and are saved automatically, so you don't need to restart the game. Each tab has a **Set to Default (vanilla settings)** button that puts its features back to how the unmodded game plays.
 
+**Quality of Life**
+
+![The Quality of Life tab: Rote Mastery at every camp and its exhaustion, gold redraws with their cost and limit, and the inventory and stash limits](docs/screenshots/menu-quality-of-life.png)
+
+**Loot**
+
+![The Loot tab: the main loot level, a loot level for each fight type, the gold multiplier, and the reward screen options](docs/screenshots/menu-loot.png)
+
+**XP**
+
+![The XP tab: the XP multiplier switch and slider](docs/screenshots/menu-xp.png)
+
+**Solo**
+
+![The Solo tab: extra Action Points and extra cards drawn per turn in solo Realm mode](docs/screenshots/menu-solo.png)
+
 ## Features
 
 ### 1. Quality of Life
