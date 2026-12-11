@@ -39,6 +39,15 @@ using UnityEngine;
 using GordianQuest;
 using GordianQuest.Camp;
 
+// Shown on Windows under the DLL's Properties > Details, so players can see which version they have.
+[assembly: AssemblyTitle("GordianQoL")]
+[assembly: AssemblyDescription("Quality of life, loot and progression mod for Gordian Quest (BepInEx 5)")]
+[assembly: AssemblyProduct("GordianQoL")]
+[assembly: AssemblyCopyright("Copyright (c) 2026 B-Man-AltF4. MIT License.")]
+[assembly: AssemblyVersion(GordianQoL.Plugin.Version)]
+[assembly: AssemblyFileVersion(GordianQoL.Plugin.Version)]
+[assembly: AssemblyInformationalVersion(GordianQoL.Plugin.Version)]
+
 namespace GordianQoL
 {
     public enum LootLevel
