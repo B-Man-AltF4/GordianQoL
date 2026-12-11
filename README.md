@@ -152,14 +152,35 @@ Delete `BepInEx\plugins\GordianQoL.dll` (and `BepInEx\config\gordianquest.qol.cf
 
 ## Building from source
 
-You need the game installed with BepInEx 5, and Mono's C# compiler (`csc`, part of the `mono` package on Linux).
+Most players don't need this: the [Releases](https://github.com/B-Man-AltF4/GordianQoL/releases/latest) page has the ready-made DLL. To build it yourself, you need the game installed with BepInEx 5 (see [Install on Windows](#install-on-windows)).
+
+### On Windows (PowerShell)
+
+1. Install the [.NET SDK](https://dotnet.microsoft.com/download) (version 6 or newer). It includes the C# compiler the script uses.
+2. Download this repository: the green **Code** button → **Download ZIP**, then extract it anywhere.
+3. Open PowerShell in the extracted folder: in File Explorer, open the folder, click the address bar, type `powershell` and press Enter.
+4. Run the build, with your own game folder:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\build.ps1 -GameDir "C:\GOG Games\Gordian Quest"
+   ```
+
+   This creates `bin\GordianQoL.dll`. To also copy it into the game's `BepInEx\plugins` folder, close the game and add `-Install` to the end of the command.
+
+`-ExecutionPolicy Bypass` lets Windows run a script you downloaded, for this one command only; it doesn't change any settings. If the game folder path has spaces, keep the quotes around it.
+
+### On Linux
+
+You need Mono's C# compiler (`csc`, part of the `mono` package).
 
 ```sh
 GQ_DIR="/path/to/Gordian Quest" ./build.sh           # builds bin/GordianQoL.dll
 GQ_DIR="/path/to/Gordian Quest" ./build.sh install   # builds it and copies it into the game's BepInEx/plugins
 ```
 
-The script compiles against the game's own DLLs (`GordianQuest_Data/Managed`) and BepInEx's (`BepInEx/core`). Those DLLs aren't included in this repository. If you keep the repository in `<game folder>/mods-src/GordianQoL`, you can leave out `GQ_DIR`. A game that's already running keeps the old version until you restart it.
+The script compiles against the game's own DLLs (`GordianQuest_Data/Managed`) and BepInEx's (`BepInEx/core`). Those DLLs aren't included in this repository. If you keep the repository in `<game folder>/mods-src/GordianQoL`, you can leave out `GQ_DIR` (or `-GameDir` on Windows). On Linux, a game that's already running keeps the old version until you restart it.
+
+Both scripts build deterministically, so the same compiler and game files always produce the same DLL. The release DLLs are built with Mono's C# compiler 3.9. Building with a different compiler, such as the one in the .NET SDK, gives a DLL that works the same but has a different SHA-256 hash.
 
 ## Credits
 
