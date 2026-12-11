@@ -10,7 +10,9 @@ core="$game/BepInEx/core"
 out="$here/bin"
 mkdir -p "$out"
 
-csc -nologo -target:library -optimize+ -langversion:7.3 -nostdlib \
+# -deterministic: the same source, compiler and game files always give a byte-identical
+# DLL, so anyone can rebuild a release and compare its SHA-256 with the published one.
+csc -nologo -target:library -optimize+ -deterministic -langversion:7.3 -nostdlib \
   -out:"$out/GordianQoL.dll" \
   -r:"$managed/mscorlib.dll" -r:"$managed/netstandard.dll" -r:"$managed/System.dll" -r:"$managed/System.Core.dll" \
   -r:"$core/BepInEx.dll" -r:"$core/0Harmony.dll" \
