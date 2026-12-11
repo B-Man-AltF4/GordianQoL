@@ -2,6 +2,51 @@
 
 One DLL with its own in-game settings menu. It adds quality-of-life changes, adjustable loot levels (up to "Dad mode"), and optional XP and solo boosts. It works with existing saves, and every feature can be switched on or off.
 
+**[Download the latest version](https://github.com/B-Man-AltF4/GordianQoL/releases/latest)** · [Install on Windows](#install-on-windows) · [Mod menu](#mod-menu) · [Features](#features)
+
+## Install on Windows
+
+GordianQoL is a plugin for [BepInEx 5](https://github.com/BepInEx/BepInEx), a mod loader for Unity games. You install BepInEx once, then add GordianQoL.
+
+1. **Open your game folder**, the one that contains `GordianQuest.exe`.
+   - Steam: right-click Gordian Quest → **Manage** → **Browse local files**.
+   - GOG Galaxy: open the game → the settings icon next to **Play** → **Manage installation** → **Show folder**.
+2. **Install BepInEx 5.** From the [BepInEx 5.4.23.5 release](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.5), download:
+   - `BepInEx_win_x86_5.4.23.5.zip` if your game folder has `UnityCrashHandler32.exe` (the GOG version does), or
+   - `BepInEx_win_x64_5.4.23.5.zip` if it has `UnityCrashHandler64.exe`.
+
+   Extract it into the game folder. You should now have a `BepInEx` folder and `winhttp.dll` next to `GordianQuest.exe`.
+3. **Download GordianQoL.** From the [latest release](https://github.com/B-Man-AltF4/GordianQoL/releases/latest), download `GordianQoL-<version>.zip`. It's a good idea to [check the download](#check-the-download) before using it.
+4. **Install GordianQoL.** Extract the zip into the same game folder, so that you end up with `BepInEx\plugins\GordianQoL.dll`.
+5. **Start the game.** Click **Mods** in the top-right corner of the main menu, or press **F8** at any time.
+
+   ![The Mods button in the top-right corner of the Gordian Quest main menu](docs/screenshots/main-menu-mods-button.png)
+
+To **update**, close the game and extract the new zip over the old one. Your settings are kept.
+
+### Check the download
+
+Each release lists the SHA-256 hash of every file, and the hashes are also in the release's `SHA256SUMS.txt`. To check your download on Windows, open PowerShell in the folder you downloaded it to and run:
+
+```powershell
+Get-FileHash .\GordianQoL-*.zip -Algorithm SHA256
+```
+
+The `Hash` it prints must match the one on the release page. If it doesn't, don't use the file; download it again.
+
+### Install on Linux or Steam Deck
+
+Follow the same steps, then tell Wine or Proton to load BepInEx's `winhttp.dll`:
+
+- **Steam (Proton):** set the game's launch options to `WINEDLLOVERRIDES="winhttp=n,b" %command%`
+- **Lutris:** Configure → Runner options → DLL overrides → add `winhttp` = `n,b`
+
+To check a download, run `sha256sum -c --ignore-missing SHA256SUMS.txt` in the folder you downloaded the files to.
+
+### Coming from MoreLoot, XPMod or SoloMod?
+
+Remove those DLLs. GordianQoL includes all three. If it finds one of them still installed, it turns off its own version of that feature (for MoreLoot, both the extra loot and the extra gold) so nothing is doubled.
+
 ## Mod menu
 
 Click **Mods** in the top-right corner of the main menu, or press **F8** at any time, including mid-run. The menu has four tabs: Quality of Life, Loot, XP and Solo. Each feature has an on/off switch, and the numbers are set with sliders and +/- buttons. Changes apply immediately (loot changes from the next reward screen) and are saved automatically, so you don't need to restart the game. Each tab has a **Set to Default (vanilla settings)** button that puts its features back to how the unmodded game plays.
@@ -59,24 +104,6 @@ Multiply all XP gained. The default is 1.5x (+50%) once you switch it on.
 ### 4. Solo Realm mode (off by default)
 In solo Realm mode your hero gets +1 Action Point and +1 card draw each turn. Both amounts are adjustable.
 
-## Install
-
-1. Install **BepInEx 5 (x86)** if you don't have it yet:
-   download `BepInEx_win_x86_5.4.23.5.zip` from https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.5
-   and extract it into your Gordian Quest folder (the one containing `GordianQuest.exe`).
-   On Steam: right-click the game → Manage → Browse local files.
-2. Put `GordianQoL.dll` into that same folder, so you end up with
-   `BepInEx\plugins\GordianQoL.dll`. Ready-made downloads will be published on the
-   [Releases](https://github.com/B-Man-AltF4/GordianQoL/releases) page; until then,
-   build the DLL yourself (see [Building from source](#building-from-source)).
-3. Start the game and click **Mods** on the main menu (or press F8) to choose your settings.
-
-**Linux / Steam Deck (Proton):** set the game's launch options to
-`WINEDLLOVERRIDES="winhttp=n,b" %command%`
-**Lutris:** Configure → Runner options → DLL overrides → add `winhttp` = `n,b`.
-
-If you were using the separate MoreLoot, XPMod or SoloMod mods, remove those DLLs. GordianQoL includes all three. If it finds one of them still installed, it turns off its own version of that feature (for MoreLoot, both the extra loot and the extra gold) so nothing is doubled.
-
 ## Settings
 
 The easiest way to change settings is the in-game mod menu. The menu saves to `BepInEx\config\gordianquest.qol.cfg`, which you can also edit in a text editor while the game is closed. Every option is explained in the file.
@@ -115,6 +142,7 @@ GordianQoL is built so that a problem in the mod can't take the game down with i
 ## Compatibility
 
 - Built against Gordian Quest 1.3.7 (Unity 2021.3). If a different game version is missing something a feature needs, that feature turns itself off and writes a warning to `BepInEx\LogOutput.log`. The other features and the game itself are unaffected.
+- The DLL works with both the 32-bit and the 64-bit version of BepInEx; install the BepInEx that matches your game (see step 2 of the install).
 - If you uninstall the mod while holding more items than the vanilla limits, nothing is deleted. You just can't buy items or take things out of the stash until you're back under 200 items carried or 300 stored.
 - PC only. Mobile and console versions can't load mods.
 
@@ -124,7 +152,7 @@ Delete `BepInEx\plugins\GordianQoL.dll` (and `BepInEx\config\gordianquest.qol.cf
 
 ## Building from source
 
-You need the game installed with BepInEx 5 (x86), and Mono's C# compiler (`csc`, part of the `mono` package on Linux).
+You need the game installed with BepInEx 5, and Mono's C# compiler (`csc`, part of the `mono` package on Linux).
 
 ```sh
 GQ_DIR="/path/to/Gordian Quest" ./build.sh           # builds bin/GordianQoL.dll
