@@ -20,6 +20,10 @@ One DLL with its own in-game settings menu. It adds quality-of-life changes, adj
 
 ![Pick 1 of 3 mode: a Kite Shield in the Preview window and the Options window offering +2 Cold, Lightning or Physical Resist, with a Reroll the 3 button](docs/screenshots/enchantress-pick-1-of-3.png)
 
+**Incoming damage overlay.** On your turn, each hero's health bar shows the damage the enemies' intents will deal before that hero acts again: the darkened part of the bar, with gold notches where the health will end up.
+
+![A boss fight: three heroes' health bars (71/81, 79/106, 63/75) each with a darkened segment and gold notches marking the damage the boss's intents will deal](docs/screenshots/combat-overlay.jpg)
+
 ## Install on Windows
 
 The download is ready to use: it includes [BepInEx 5](https://github.com/BepInEx/BepInEx), the open-source mod loader GordianQoL runs on, so there's nothing else to download or set up.
