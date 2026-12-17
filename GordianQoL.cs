@@ -144,10 +144,23 @@ namespace GordianQoL
         public static readonly Feature RewardScreen = new Feature("Reward screen (gold, overflow)");
         public static readonly Feature Xp = new Feature("XP multiplier");
         public static readonly Feature Solo = new Feature("Solo Realm bonus");
+        public static readonly Feature SkillChoices = new Feature("More skill choices");
+        public static readonly Feature PickChoices = new Feature("More pick-an-item choices");
+        public static readonly Feature TakeAll = new Feature("Take All always available");
+        public static readonly Feature Gamble = new Feature("Gamble reroll cost");
+        public static readonly Feature Caps = new Feature("Fate and Supplies caps");
+        public static readonly Feature CampHours = new Feature("Quick camp hours");
+        public static readonly Feature StashSelect = new Feature("Stash Select All");
+        public static readonly Feature Salvage = new Feature("Mass salvage");
+        public static readonly Feature Enchanting = new Feature("Enchantress and socket crafting");
+        public static readonly Feature Overlay = new Feature("Incoming damage overlay");
+        public static readonly Feature AimPreview = new Feature("Damage preview on enemies");
         public static readonly Feature Menu = new Feature("Mod menu",
             "Your settings still apply; until you restart, change them in BepInEx\\config\\gordianquest.qol.cfg.");
 
-        private static readonly Feature[] Gameplay = { RoteMastery, Exhaustion, Redraws, Limits, Loot, RewardScreen, Xp, Solo };
+        private static readonly Feature[] Gameplay = { RoteMastery, Exhaustion, Redraws, Limits, Loot, RewardScreen, Xp, Solo,
+                                                       SkillChoices, PickChoices, TakeAll, Gamble, Caps, CampHours, StashSelect,
+                                                       Salvage, Enchanting, Overlay, AimPreview };
 
         /// <summary>The gameplay features that aren't running, with the reason, or null if all are.</summary>
         public static string OffSummary()
@@ -164,7 +177,35 @@ namespace GordianQoL
     {
         public const string Guid = "gordianquest.qol";
         public const string Name = "GordianQoL";
-        public const string Version = "1.4.7";
+        public const string Version = "1.5.0";
+
+        // One DLL for every PC version of the game: the GOG and Steam builds, on Windows and on
+        // Linux (Proton/Wine runs the Windows game). These are the game builds every feature has
+        // been checked against; on any other build each feature still checks itself at startup.
+        internal static readonly string[] TestedGameBuilds = { "1.3.7", "1.4.3" };
+
+        /// <summary>The game's own version line, e.g. "Build 1.4.3 (2023-09-15 | Steam/default) 2030". Null until known.</summary>
+        internal static string GameVersion;
+        /// <summary>Just the number, e.g. "1.4.3". Null until known.</summary>
+        internal static string GameBuild;
+
+        // The game's session object holds its version. Asking for it before the game has made it
+        // would create an empty one, so only look once it exists.
+        private static void DetectGameVersion()
+        {
+            if (GameVersion != null || !Singleton<GameSession>.IsAlive) return;
+            GQBuildInfo info = Singleton<GameSession>.Instance.buildInfo;
+            if (info == null) return;
+            GameVersion = (info.VersionString ?? "").Replace('\n', ' ').Trim();
+            System.Text.RegularExpressions.Match m =
+                System.Text.RegularExpressions.Regex.Match(GameVersion, @"\d+\.\d+\.\d+");
+            GameBuild = m.Success ? m.Value : "?";
+            bool tested = Array.IndexOf(TestedGameBuilds, GameBuild) >= 0;
+            Log.LogInfo("Game version: " + GameVersion + " (" + info.CurrentPlatform + "). " +
+                        (tested ? "GordianQoL has been tested with this build."
+                                : "GordianQoL hasn't been tested with this build (tested: " + string.Join(", ", TestedGameBuilds) +
+                                  "). Each feature checked itself at startup; any that didn't fit are switched off and listed above."));
+        }
 
         internal static readonly int[] InventoryChoices = { 200, 300, 400, 500, 1000, 2000, 5000 };
         internal static readonly int[] StashChoices = { 300, 500, 1000, 2000, 5000 };
@@ -205,6 +246,25 @@ namespace GordianQoL
         internal static ConfigEntry<int> MaxGoldRedraws;
         internal static ConfigEntry<int> InventoryLimit;
         internal static ConfigEntry<int> StashLimit;
+        internal static ConfigEntry<int> QuickCampHours;
+        internal static ConfigEntry<int> ExtraSkillChoices;
+        internal static ConfigEntry<int> ExtraFateCap;
+        internal static ConfigEntry<int> ExtraSuppliesCap;
+        internal static ConfigEntry<bool> GambleFlatCost;
+        internal static ConfigEntry<int> GambleRerollCost;
+        internal static ConfigEntry<bool> StashSelectAll;
+        internal static ConfigEntry<bool> MassSalvage;
+        internal static ConfigEntry<bool> MassSalvageFilledSockets;
+        internal static ConfigEntry<int> PickChoices;
+        internal static ConfigEntry<bool> TakeAllAlways;
+        internal static ConfigEntry<EnchantMode> EnchantingMode;
+        internal static ConfigEntry<int> EnchantRerollCost;
+        internal static ConfigEntry<int> CrafterCost;
+        internal static ConfigEntry<bool> SocketCrafterChoose;
+        internal static ConfigEntry<bool> PanelGameArt;
+        internal static ConfigEntry<bool> CombatOverlay;
+        internal static ConfigEntry<bool> AimPreview;
+        internal static ConfigEntry<int> SocketCost;
 
         internal static ConfigEntry<LootLevel> LootLevelSetting;
         internal static ConfigEntry<float> GoldMultiplierOverride;
@@ -263,8 +323,16 @@ namespace GordianQoL
             Config.SettingChanged += (s, e) => _saveAt = Time.realtimeSinceStartup + 1f;
 
             // ---- 0. Mod Menu
-            MenuHotkey = Config.Bind(Menu, "Hotkey", new KeyboardShortcut(KeyCode.F8),
-                "Key that opens and closes the GordianQoL mod menu, anywhere in the game.");
+            MenuHotkey = Config.Bind(Menu, "Hotkey", new KeyboardShortcut(KeyCode.F9),
+                "Key that opens and closes the GordianQoL mod menu, anywhere in the game.\n" +
+                "Don't use F8: the game itself opens its developer bug-report form on F8.");
+            // Older versions used F8, which also opens the game's own bug reporter. Move anyone
+            // still on it to F9 (a different key someone picked on purpose is left alone).
+            if (MenuHotkey.Value.MainKey == KeyCode.F8)
+            {
+                MenuHotkey.Value = new KeyboardShortcut(KeyCode.F9);
+                Log.LogWarning("The mod menu key is now F9: F8 also opens the game's own bug-report form.");
+            }
             ShowMenuButton = Config.Bind(Menu, "ShowButtonOnMainMenu", true,
                 "Show a \"Mods\" button on the main menu screen.");
 
@@ -289,6 +357,61 @@ namespace GordianQoL
             StashLimit = Config.Bind(QoL, "StashLimit", 300, new ConfigDescription(
                 "Most items the town stash can hold (vanilla 300).",
                 new AcceptableValueList<int>(StashChoices)));
+            StashSelectAll = Config.Bind(QoL, "StashSelectAllButtons", true,
+                "In the town stash, show Select All buttons for the inventory and the stash side.");
+            MassSalvage = Config.Bind(QoL, "MassSalvage", true,
+                "At the blacksmith's Salvage screen, show a Mass salvage window: salvage every Common, Magic or Rare item, " +
+                "every item of one tier, or everything marked as junk, after a confirmation that lists the items.");
+            MassSalvageFilledSockets = Config.Bind(QoL, "MassSalvageIncludeFilledSockets", false,
+                "Mass salvage also takes items with a rune or skill socketed (whatever is socketed is destroyed with the item). " +
+                "Off by default, so those items are kept.");
+            QuickCampHours = Config.Bind(QoL, "QuickCampHours", 5, new ConfigDescription(
+                "Hours available at a quick camp (vanilla 5, up to 12). Campsites stay at 12.",
+                new AcceptableValueRange<int>(5, 12)));
+            ExtraSkillChoices = Config.Bind(QoL, "ExtraSkillChoices", 0, new ConfigDescription(
+                "Extra cards to choose from when you learn or exchange a skill (0 to 2; vanilla 0).",
+                new AcceptableValueRange<int>(0, 2)));
+            ExtraFateCap = Config.Bind(QoL, "ExtraFateCap", 0, new ConfigDescription(
+                "Raise the most Fate you can hold by this much (0 to 10; vanilla 0).",
+                new AcceptableValueRange<int>(0, 10)));
+            ExtraSuppliesCap = Config.Bind(QoL, "ExtraSuppliesCap", 0, new ConfigDescription(
+                "Raise the most Supplies you can hold by this much (0 to 50; vanilla 0).",
+                new AcceptableValueRange<int>(0, 50)));
+            GambleFlatCost = Config.Bind(QoL, "GambleFlatRerollCost", false,
+                "Gamble vendor: make every reroll cost the same, instead of 25 gold growing 4x per reroll.");
+            GambleRerollCost = Config.Bind(QoL, "GambleRerollCost", 25, new ConfigDescription(
+                "Gold per gamble reroll when GambleFlatRerollCost is on (25 to 1000).",
+                new AcceptableValueRange<int>(25, 1000)));
+            EnchantingMode = Config.Bind(QoL, "EnchantressMode", EnchantMode.PickOneOfThree,
+                "How the Enchantress works.\n" +
+                "Vanilla        = the normal game: random affixes and values.\n" +
+                "PickOneOfThree = Enchant shows 3 random affixes and you choose one; pay to reroll the 3. Refine only raises values.\n" +
+                "Crafter        = choose any affix the item can have (up to 2 prefixes + 2 suffixes); it starts at the tier's base\n" +
+                "                 value; forge it +1 at a time up to the best roll for the tier. Remove single affixes.\n" +
+                "                 Costs the game's prices x CrafterCostMultiplier.\n" +
+                "The item's tier never changes.");
+            EnchantRerollCost = Config.Bind(QoL, "EnchantRerollCostMultiplier", 1, new ConfigDescription(
+                "PickOneOfThree: a reroll of the 3 choices costs the enchant's price times this (1 to 4; 1 = the game's price).",
+                new AcceptableValueRange<int>(1, 4)));
+            CrafterCost = Config.Bind(QoL, "CrafterCostMultiplier", 2, new ConfigDescription(
+                "Crafter: every craft costs the game's price times this (2 to 4).",
+                new AcceptableValueRange<int>(2, 4)));
+            PanelGameArt = Config.Bind(QoL, "CraftingPanelGameArt", true,
+                "Draw the Enchantress and socket crafter panels with the game's own button and frame art (borrowed from the\n" +
+                "running game). Off = the mod's plain look.");
+            SocketCrafterChoose = Config.Bind(QoL, "SocketCrafterChoose", true,
+                "Socket crafter: choose which socket \"Make 1 socket Red/Green/Blue/White\" changes, and add sockets one at a time\n" +
+                "(up to 3 on any item): rune sockets in a colour you choose, or skill sockets of a type you choose.");
+            SocketCost = Config.Bind(QoL, "SocketCostMultiplier", 2, new ConfigDescription(
+                "Socket crafter: these crafts cost the game's price times this (1 to 4). Each added socket costs more than the last.",
+                new AcceptableValueRange<int>(1, 4)));
+            ExtraFateCap.SettingChanged += (s, e) => _capsChanged = true;
+            ExtraSuppliesCap.SettingChanged += (s, e) => _capsChanged = true;
+
+            CombatOverlay = Config.Bind(QoL, "IncomingDamageOverlay", true,
+                "In fights, darken the part of each hero's health bar the enemies' intents will take before that hero's next turn, with a skull when it would be lethal.");
+            AimPreview = Config.Bind(QoL, "DamagePreviewOnEnemies", true,
+                "In fights, while you aim a damage card, mark on each target's health bar the health it would take (counting their Guard), with a skull when it would kill.");
 
             // ---- 2. Loot
             LootEnabled = Config.Bind(Loot, "Enabled", true,
@@ -313,6 +436,11 @@ namespace GordianQoL
                 "The reward screen shows at most 8 rewards. Extra rewards go straight to your inventory instead of being lost.");
             LootOverflowPopup = Config.Bind(Loot, "OverflowPopup", true,
                 "Show a popup listing the rewards that went straight to your inventory.");
+            PickChoices = Config.Bind(Loot, "PickAnItemChoices", 3, new ConfigDescription(
+                "Items to choose from in \"pick an item\" rewards (3 to 5; vanilla 3).",
+                new AcceptableValueRange<int>(3, 5)));
+            TakeAllAlways = Config.Bind(Loot, "TakeAllAlwaysAvailable", true,
+                "Always offer Take All on the reward screen. Unopened \"pick an item\" rewards then give one random item each.");
 
             // ---- 3. XP
             XpEnabled = Config.Bind(Xp, "Enabled", false,
@@ -333,6 +461,17 @@ namespace GordianQoL
             TryPatch(Features.Exhaustion, typeof(RoteMasteryExhaustionPatch), RoteMasteryExhaustionPatch.Apply);
             TryPatch(Features.Redraws, typeof(GoldRerollPatch), GoldRerollPatch.Apply);
             TryPatch(Features.Limits, typeof(LimitsPatch), LimitsPatch.Apply);
+            TryPatch(Features.SkillChoices, typeof(SkillChoicesPatch), SkillChoicesPatch.Apply);
+            TryPatch(Features.PickChoices, typeof(PickChoicesPatch), PickChoicesPatch.Apply);
+            TryPatch(Features.TakeAll, typeof(TakeAllPatch), TakeAllPatch.Apply);
+            TryPatch(Features.Gamble, typeof(GambleCostPatch), GambleCostPatch.Apply);
+            TryPatch(Features.Caps, typeof(ResourceCapsPatch), ResourceCapsPatch.Apply);
+            TryPatch(Features.CampHours, typeof(CampHoursPatch), CampHoursPatch.Apply);
+            TryPatch(Features.StashSelect, typeof(StashSelectPatch), StashSelectPatch.Apply);
+            TryPatch(Features.Salvage, typeof(MassSalvagePatch), MassSalvagePatch.Apply);
+            TryPatch(Features.Enchanting, typeof(EnchantPatch), EnchantPatch.Apply);
+            TryPatch(Features.Overlay, typeof(CombatOverlayPatch), CombatOverlayPatch.Apply);
+            TryPatch(Features.AimPreview, typeof(AimPreviewPatch), AimPreviewPatch.Apply);
 
             MoreLootInstalled = OtherModLoaded("mod.GordianQuest.MoreLoot", "MoreLoot");
             if (MoreLootInstalled)
@@ -385,9 +524,55 @@ namespace GordianQoL
 
         private void Update()
         {
+            if (GameVersion == null)
+            {
+                try { DetectGameVersion(); }
+                catch (Exception e)
+                {
+                    GameVersion = GameBuild = "?";   // only informational: don't try again
+                    Log.LogWarning("Could not read the game's version: " + Describe(e));
+                }
+            }
+            if (!Features.Enchanting.Off)
+            {
+                try { EnchantPatch.Tick(); }   // keeps the Enchantress panel's data current
+                catch (Exception e) { Features.Enchanting.Fail("updating the Enchantress panel", e); }
+            }
+            if (!Features.Salvage.Off)
+            {
+                try { MassSalvagePatch.Tick(); }   // the counts on the Mass salvage buttons
+                catch (Exception e) { Features.Salvage.Fail("counting items to salvage", e); }
+            }
+            if (!Features.Overlay.Off || !Features.AimPreview.Off)
+            {
+                try { CombatOverlayPatch.UpdateCovered(); }
+                catch (Exception e)
+                {
+                    CombatOverlayPatch.Covered = false;
+                    Features.Overlay.Fail("checking for open game windows", e);
+                }
+            }
+            if (!Features.Overlay.Off)
+            {
+                try { CombatOverlayPatch.Tick(); }   // the incoming damage forecast, a few times a second
+                catch (Exception e) { Features.Overlay.Fail("working out incoming damage", e); }
+            }
+            if (!Features.AimPreview.Off)
+            {
+                try { AimPreviewPatch.Tick(); }   // drops previews that no longer apply
+                catch (Exception e) { Features.AimPreview.Fail("updating the damage preview", e); }
+            }
             if (_menu != null) _menu.Update();
             if (_saveAt > 0f && Time.realtimeSinceStartup >= _saveAt) SaveNow();
+            if (_capsChanged)
+            {
+                _capsChanged = false;
+                try { ResourceCapsPatch.RefreshNow(); }   // the new caps apply straight away
+                catch (Exception e) { Features.Caps.Fail("updating the caps", e); }
+            }
         }
+
+        private static bool _capsChanged;
 
         private void OnGUI()
         {

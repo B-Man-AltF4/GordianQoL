@@ -68,7 +68,7 @@ $references = @(
     "$managed\mscorlib.dll", "$managed\netstandard.dll", "$managed\System.dll", "$managed\System.Core.dll",
     "$core\BepInEx.dll", "$core\0Harmony.dll",
     "$managed\Assembly-CSharp.dll", "$managed\UnityEngine.dll", "$managed\UnityEngine.CoreModule.dll",
-    "$managed\UnityEngine.UI.dll", "$managed\Unity.TextMeshPro.dll",
+    "$managed\UnityEngine.UI.dll", "$managed\UnityEngine.UIModule.dll", "$managed\Unity.TextMeshPro.dll",
     "$managed\UnityEngine.IMGUIModule.dll", "$managed\UnityEngine.TextRenderingModule.dll",
     "$managed\UnityEngine.InputLegacyModule.dll"
 ) | ForEach-Object { "-r:$_" }

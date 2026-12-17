@@ -1,0 +1,31 @@
+GordianQoL - third-party software included in the download
+==========================================================
+
+The GordianQoL download includes the BepInEx mod loader so that it works out of the box.
+These files are included unmodified, exactly as published in the official BepInEx 5.4.23.5
+release (BepInEx_win_x86_5.4.23.5.zip / BepInEx_win_x64_5.4.23.5.zip):
+https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.5
+
+  Component        Files                                     License       Source code
+  ---------        -----                                     -------       -----------
+  BepInEx 5.4.23.5 BepInEx/core/BepInEx*.dll, changelog.txt  MIT           https://github.com/BepInEx/BepInEx/tree/v5.4.23.5
+  UnityDoorstop    winhttp.dll, doorstop_config.ini,         LGPL-2.1      https://github.com/NeighTools/UnityDoorstop
+                   .doorstop_version
+  HarmonyX         BepInEx/core/0Harmony*.dll,               MIT           https://github.com/BepInEx/HarmonyX
+                   BepInEx/core/HarmonyXInterop.dll
+  MonoMod          BepInEx/core/MonoMod.*.dll                MIT           https://github.com/MonoMod/MonoMod
+  Mono.Cecil       BepInEx/core/Mono.Cecil*.dll              MIT           https://github.com/jbevain/cecil
+
+The full license texts are in this folder:
+  BepInEx-LICENSE.txt, UnityDoorstop-LICENSE.txt, HarmonyX-LICENSE.txt,
+  MonoMod-LICENSE.txt, Mono.Cecil-LICENSE.txt
+
+UnityDoorstop (winhttp.dll) is covered by the GNU Lesser General Public License 2.1. You may
+replace it with any compatible build of UnityDoorstop; its source code is available at the
+address above, and the exact build shipped here is the one in the official BepInEx release.
+
+GordianQoL itself (BepInEx/plugins/GordianQoL.dll) is MIT licensed; see GordianQoL-LICENSE.txt.
+Source: https://github.com/B-Man-AltF4/GordianQoL
+
+GordianQoL is a fan-made mod, not affiliated with or endorsed by Mixed Realms, the makers of
+Gordian Quest, or by the BepInEx project.

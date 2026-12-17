@@ -1,6 +1,6 @@
 // In-game settings menu for GordianQoL (Unity IMGUI, no extra files).
 //
-// Opens with the hotkey (F8 by default) anywhere in the game, or with the "Mods"
+// Opens with the hotkey (F9 by default; the game itself uses F8 for its bug reporter) anywhere in the game, or with the "Mods"
 // button on the main menu. Every control edits the same BepInEx config entries the
 // .cfg file holds, so changes apply immediately and are saved to the file.
 
@@ -13,7 +13,7 @@ using UnityEngine.EventSystems;
 
 namespace GordianQoL
 {
-    internal sealed class ModMenu
+    internal sealed partial class ModMenu
     {
         private const int WindowId = 0x6751; // arbitrary, just needs to be unique
         private const float Width = 680f;
@@ -46,6 +46,16 @@ namespace GordianQoL
         private Exception _lastError;
         private string _status;   // features that aren't running, as shown this frame
 
+        // Enchantress panel (drawn while the Enchantress screen is open in a mod mode).
+        private static readonly string[] EnchantModeNames = { "Vanilla", "Pick 1 of 3", "Crafter" };
+        private static readonly string[] EnchantModeHelp =
+        {
+            "The normal game: random affixes and values.",
+            "Enchant shows 3 random affixes and you choose one. Pay to reroll the 3; rerolls never repeat until you've seen them all. Refine Legendary only raises values.",
+            "Choose any affix the item can have (up to 2 prefixes + 2 suffixes). It starts at the base value for the item's tier; forge it +1 at a time up to the best roll. Remove single affixes."
+        };
+        private float _guiScale = 1f;
+
         private bool _stylesReady;
         private GUIStyle _title, _section, _label, _plain, _help, _warn, _value, _tabStyle, _tabActive, _small, _window_, _bigButton;
 
@@ -53,6 +63,8 @@ namespace GordianQoL
 
         public void Update()
         {
+            UpdateCraftPanels();
+            UpdateSalvagePanel();
             if (Features.Menu.Off) return;
             try
             {
@@ -110,6 +122,8 @@ namespace GordianQoL
                 catch (Exception) { }
             }
             _pausedEventSystems.Clear();
+            ResumeCraftEventSystems();
+            ResumeSalvageEventSystems();
             if (wasOpen && Plugin.Instance != null) Plugin.Instance.SaveNow();   // SaveNow catches its own errors
         }
 
@@ -155,13 +169,19 @@ namespace GordianQoL
             float scale = Mathf.Clamp(Screen.height / 1080f, 0.75f, 3f);
             GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(scale, scale, 1f));
             float screenW = Screen.width / scale, screenH = Screen.height / scale;
+            _guiScale = scale;
             EnsureStyles();
+            if (_open && Event.current.type == EventType.Layout) _craftShown = null;   // hidden behind the menu
 
             if (!_open)
             {
                 if (Plugin.ShowMenuButton.Value && OnMainMenu() &&
                     GUI.Button(new Rect(screenW - 130f - MenuButtonRightMargin, MenuButtonTop, 130f, 44f), "Mods", _bigButton))
                     Open();
+                DrawStashButtons(screenW);
+                DrawCombatOverlay();
+                DrawCraftPanels(screenW, screenH);
+                DrawSalvagePanel(screenW, screenH);
                 return;
             }
 
@@ -180,6 +200,30 @@ namespace GordianQoL
             _window.y = Mathf.Clamp((screenH - height) / 2f, 20f, Mathf.Max(20f, screenH - height - 20f));
             _window.x = Mathf.Clamp(_window.x, 0f, Mathf.Max(0f, screenW - Width));
             _window = GUI.Window(WindowId, _window, DrawWindow, "", _window_);
+        }
+
+        // Stash Select All: two small buttons at the top centre while the stash is open.
+        // Errors here count against that feature, not against the menu.
+        private const float StashButtonWidth = 230f, StashButtonHeight = 36f, StashButtonTop = 12f;
+
+        private void DrawStashButtons(float screenW)
+        {
+            bool showing;
+            try { showing = StashSelectPatch.Showing; }
+            catch (Exception) { return; }
+            if (!showing) return;
+            try
+            {
+                float left = (screenW - 2 * StashButtonWidth - 10f) / 2f;
+                if (GUI.Button(new Rect(left, StashButtonTop, StashButtonWidth, StashButtonHeight), "Select all: inventory", _tabStyle))
+                    StashSelectPatch.ToggleAll(stashSide: false);
+                if (GUI.Button(new Rect(left + StashButtonWidth + 10f, StashButtonTop, StashButtonWidth, StashButtonHeight), "Select all: stash", _tabStyle))
+                    StashSelectPatch.ToggleAll(stashSide: true);
+            }
+            catch (Exception e) when (!(e is ExitGUIException))
+            {
+                Features.StashSelect.Fail("drawing the Select All buttons", e);
+            }
         }
 
         private float _topY, _scrollBottomY;
@@ -219,7 +263,8 @@ namespace GordianQoL
         private void DrawWindowContents()
         {
             GUILayout.BeginHorizontal();
-            GUILayout.Label("GordianQoL  v" + Plugin.Version, _title);
+            GUILayout.Label("GordianQoL  v" + Plugin.Version +
+                            (Plugin.GameBuild != null && Plugin.GameBuild != "?" ? "   <size=13>· game " + Plugin.GameBuild + "</size>" : ""), _title);
             GUILayout.FlexibleSpace();
             if (GUILayout.Button("Close", _bigButton, GUILayout.Width(100f))) Close();
             GUILayout.EndHorizontal();
@@ -229,6 +274,8 @@ namespace GordianQoL
             if (Event.current.type == EventType.Layout) _status = Features.OffSummary();
             if (_status != null)
                 GUILayout.Label("Not running: " + _status + ". The game uses its normal behavior for these.", _warn);
+
+            DrawPresets();
 
             GUILayout.BeginHorizontal();
             for (int i = 0; i < Tabs.Length; i++)
@@ -284,8 +331,12 @@ namespace GordianQoL
                 "Also offer Rote Mastery (raise a skill's rank) at quick camps, not just at Campsites.");
             IntSlider(Plugin.RoteMasteryExhaustion, "Rote Mastery exhaustion", 0, 5, 1, v => v == 0 ? "None" : "+" + v,
                 "Exhaustion the hero gains from Rote Mastery, at every camp. Vanilla 3.");
+            IntSlider(Plugin.QuickCampHours, "Quick camp hours", 5, 12, 1, v => v + " h",
+                "Time available at a quick camp. Vanilla 5. Campsites stay at 12 (the camp's time bar ends at 12).");
 
-            Section("Skill draw redraws");
+            Section("Skill draws");
+            IntSlider(Plugin.ExtraSkillChoices, "Extra skill choices", 0, 2, 1, v => v == 0 ? "None" : "+" + v,
+                "More cards to choose from when you learn or exchange a skill. Vanilla none.");
             Toggle(Plugin.GoldRerollEnabled, "Pay gold for more redraws",
                 "After the 2 Fate redraws are used up, the Redraw button keeps working for gold.");
             if (Shown("goldRedraws", Plugin.GoldRerollEnabled.Value))
@@ -303,6 +354,54 @@ namespace GordianQoL
             Choice(Plugin.InventoryLimit, "Inventory limit", Plugin.InventoryChoices,
                 "Vanilla 200. When full, vendor purchases and stash withdrawals are blocked; loot never is.");
             Choice(Plugin.StashLimit, "Town stash limit", Plugin.StashChoices, "Vanilla 300.");
+            Toggle(Plugin.StashSelectAll, "Select All buttons in the stash",
+                "Select every item shown on one side of the stash, then press the game's Transfer button.");
+            Toggle(Plugin.MassSalvage, "Mass salvage at the blacksmith",
+                "Salvage all Common, Magic or Rare items, all items of a tier, or all junk in one go. You see the list and confirm first. " +
+                "Items with a rune or skill socketed are kept unless you tick the box in that window.");
+
+            Section("Fate and Supplies");
+            IntSlider(Plugin.ExtraFateCap, "Extra Fate you can hold", 0, 10, 1, v => v == 0 ? "None" : "+" + v,
+                "Raises your Fate limit, so Fate you find isn't wasted. Vanilla none.");
+            IntSlider(Plugin.ExtraSuppliesCap, "Extra Supplies you can hold", 0, 50, 5, v => v == 0 ? "None" : "+" + v,
+                "Raises your Supplies limit. Vanilla none.");
+
+            Section("Enchantress");
+            int mode = (int)Plugin.EnchantingMode.Value;
+            if (mode < 0 || mode >= EnchantModeNames.Length) mode = 0;
+            int pickedMode = GUILayout.SelectionGrid(mode, EnchantModeNames, EnchantModeNames.Length, _tabStyle);
+            if (pickedMode != mode) Plugin.EnchantingMode.Value = (EnchantMode)pickedMode;
+            Help(EnchantModeHelp[pickedMode]);
+            if (Shown("enchantPick", pickedMode == (int)EnchantMode.PickOneOfThree))
+                IntSlider(Plugin.EnchantRerollCost, "Reroll price", 1, 4, 1, v => v == 1 ? "Game price" : v + "x",
+                    "A reroll of the 3 choices costs the enchant's price times this.");
+            if (Shown("enchantCrafter", pickedMode == (int)EnchantMode.Crafter))
+                IntSlider(Plugin.CrafterCost, "Crafter prices", 2, 4, 1, v => v + "x",
+                    "Every Crafter action costs the game's price times this. The item's tier never changes.");
+            Help("A panel appears beside the Enchantress while an item is on her table.");
+            Toggle(Plugin.PanelGameArt, "Game-style panel",
+                "Draw the crafting panels with the game's own button and frame art. Off = the mod's plain look.");
+
+            Section("Socket crafter");
+            Toggle(Plugin.SocketCrafterChoose, "Choose sockets",
+                "Pick which socket \"Make 1 socket Red/Green/Blue/White\" changes, and add sockets one at a time (up to 3 on any item) in the colour or skill type you choose.");
+            if (Shown("sockets", Plugin.SocketCrafterChoose.Value))
+                IntSlider(Plugin.SocketCost, "Socket prices", 1, 4, 1, v => v == 1 ? "Game price" : v + "x",
+                    "These crafts cost the game's price times this. Each added socket costs more than the last.");
+
+            Section("Combat");
+            Toggle(Plugin.CombatOverlay, "Incoming damage overlay",
+                "On your turn, darken the part of each hero's health bar the enemies' intents will take before that hero's next turn " +
+                "(after Guard and resistances), with a skull when it would kill. Hover the bar for the numbers. Concealed intents stay hidden.");
+            Toggle(Plugin.AimPreview, "Damage preview on enemies",
+                "While you aim a damage card, darken the health each target would lose (counting their Guard, which the game's number leaves out), " +
+                "with a skull when it would kill.");
+
+            Section("Gamble vendor");
+            Toggle(Plugin.GambleFlatCost, "Flat reroll price",
+                "Every reroll costs the same, instead of 25 gold that grows 4x per reroll (25, 100, 400, 1,600...).");
+            if (Shown("gamble", Plugin.GambleFlatCost.Value))
+                IntSlider(Plugin.GambleRerollCost, "Gold per reroll", 25, 1000, 25, v => v + " gold", null);
         }
 
         private void DrawLoot()
@@ -347,6 +446,10 @@ namespace GordianQoL
                 "The reward screen holds 8 rewards; extras normally vanish. This puts them straight in your inventory.");
             if (Shown("overflow", Plugin.LootOverflowFix.Value))
                 Toggle(Plugin.LootOverflowPopup, "Show a popup listing them", null);
+            Toggle(Plugin.TakeAllAlways, "Take All always available",
+                "The game hides Take All until every \"pick an item\" reward is opened. With this on it's always there, and each unopened one gives a random item.");
+            IntSlider(Plugin.PickChoices, "Pick-an-item choices", 3, 5, 1, v => v + " items",
+                "How many items a \"pick an item\" reward lets you choose from. Vanilla 3.");
             Help("Loot changes apply from the next reward screen.");
         }
 
@@ -471,12 +574,29 @@ namespace GordianQoL
                     Default(Plugin.GoldRerollCost, Plugin.MaxGoldRedraws);
                     Plugin.InventoryLimit.Value = 200;
                     Plugin.StashLimit.Value = 300;
+                    Plugin.StashSelectAll.Value = false;
+                    Plugin.MassSalvage.Value = false;
+                    Plugin.MassSalvageFilledSockets.Value = false;
+                    Plugin.QuickCampHours.Value = 5;
+                    Plugin.ExtraSkillChoices.Value = 0;
+                    Plugin.ExtraFateCap.Value = 0;
+                    Plugin.ExtraSuppliesCap.Value = 0;
+                    Plugin.GambleFlatCost.Value = false;
+                    Default(Plugin.GambleRerollCost);
+                    Plugin.EnchantingMode.Value = EnchantMode.Vanilla;
+                    Default(Plugin.EnchantRerollCost, Plugin.CrafterCost);
+                    Plugin.SocketCrafterChoose.Value = false;
+                    Default(Plugin.SocketCost);
+                    Plugin.CombatOverlay.Value = false;
+                    Plugin.AimPreview.Value = false;
                     break;
                 case 1:
                     Plugin.LootEnabled.Value = false;
                     Plugin.LootLevelSetting.Value = LootLevel.Vanilla;
                     Plugin.GoldMultiplierOverride.Value = 0f;
                     foreach (FightType type in Plugin.FightTypes) type.Level.Value = FightLootLevel.Default;
+                    Plugin.PickChoices.Value = 3;
+                    Plugin.TakeAllAlways.Value = false;
                     // The overflow fix stays as it is: it changes nothing in a vanilla game
                     // except that rewards beyond the 8 visible ones are no longer lost.
                     break;
@@ -514,7 +634,7 @@ namespace GordianQoL
             _window_ = new GUIStyle(GUI.skin.window) { padding = new RectOffset(18, 18, 14, 14) };
             _window_.normal.background = _window_.onNormal.background = panel;
 
-            _title = new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold, wordWrap = false };
+            _title = new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold, wordWrap = false, richText = true };
             _title.normal.textColor = gold;
 
             _section = new GUIStyle(GUI.skin.label) { fontSize = 17, fontStyle = FontStyle.Bold };
@@ -549,6 +669,7 @@ namespace GordianQoL
             _small = new GUIStyle(_tabStyle) { fontSize = 14, padding = new RectOffset(6, 6, 6, 6) };
 
             _bigButton = new GUIStyle(_tabStyle) { fontSize = 18, fontStyle = FontStyle.Bold };
+
         }
 
         private static Texture2D Solid(Color c)
