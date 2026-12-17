@@ -2,27 +2,42 @@
 
 One DLL with its own in-game settings menu. It adds quality-of-life changes, adjustable loot levels (up to "Dad mode"), and optional XP and solo boosts. It works with existing saves, and every feature can be switched on or off.
 
-**[Download the latest version](https://github.com/B-Man-AltF4/GordianQoL/releases/latest)** · [Install on Windows](#install-on-windows) · [Mod menu](#mod-menu) · [Features](#features)
+**One download for every PC version:** the GOG and the Steam game, on Windows, and on Linux or Steam Deck (through Proton or Wine). Tested with game builds 1.3.7 (GOG) and 1.4.3 (Steam).
+
+**[Download the latest version](https://github.com/B-Man-AltF4/GordianQoL/releases/latest)** · [See it in game](#see-it-in-game) · [Install on Windows](#install-on-windows) · [Mod menu](#mod-menu) · [Features](#features)
+
+## See it in game
+
+**Mass salvage at the blacksmith.** Pick rarities and tiers (here: Magic + T1), check every item in the confirmation (hover over one for its affixes and sockets, click one to keep it) and see the materials you get before anything is salvaged.
+
+![Mass salvage: the Mass salvage window under the blacksmith's tabs with Magic and T1 picked, and the confirmation listing 27 items as pictures with the hovered Leather Belt of Sanguinity's affixes, and +27 Magic Dust and +46 Chromatic Shards](docs/screenshots/mass-salvage.png)
+
+**The Enchantress in Crafter mode.** Choose the exact affixes and augment you want; the Preview shows the item as it will be, with every planned change and the total price, and nothing is spent until you confirm.
+
+![Crafter mode: the Preview window showing a Gold Ring with three new affixes and the planned changes with their costs, beside the Options window listing augment bonuses and downsides](docs/screenshots/enchantress-crafter.png)
+
+**The Enchantress in Pick 1 of 3 mode.** Instead of one random affix, choose one of three, or pay to reroll the three.
+
+![Pick 1 of 3 mode: a Kite Shield in the Preview window and the Options window offering +2 Cold, Lightning or Physical Resist, with a Reroll the 3 button](docs/screenshots/enchantress-pick-1-of-3.png)
 
 ## Install on Windows
 
-GordianQoL is a plugin for [BepInEx 5](https://github.com/BepInEx/BepInEx), a mod loader for Unity games. You install BepInEx once, then add GordianQoL.
+The download is ready to use: it includes [BepInEx 5](https://github.com/BepInEx/BepInEx), the open-source mod loader GordianQoL runs on, so there's nothing else to download or set up.
 
 1. **Open your game folder**, the one that contains `GordianQuest.exe`.
    - Steam: right-click Gordian Quest → **Manage** → **Browse local files**.
    - GOG Galaxy: open the game → the settings icon next to **Play** → **Manage installation** → **Show folder**.
-2. **Install BepInEx 5.** From the [BepInEx 5.4.23.5 release](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.5), download:
-   - `BepInEx_win_x86_5.4.23.5.zip` if your game folder has `UnityCrashHandler32.exe` (the GOG version does), or
-   - `BepInEx_win_x64_5.4.23.5.zip` if it has `UnityCrashHandler64.exe`.
-
-   Extract it into the game folder. You should now have a `BepInEx` folder and `winhttp.dll` next to `GordianQuest.exe`.
-3. **Download GordianQoL.** From the [latest release](https://github.com/B-Man-AltF4/GordianQoL/releases/latest), download `GordianQoL-<version>.zip`. It's a good idea to [check the download](#check-the-download) before using it.
-4. **Install GordianQoL.** Extract the zip into the same game folder, so that you end up with `BepInEx\plugins\GordianQoL.dll`.
-5. **Start the game.** Click **Mods** in the top-right corner of the main menu, or press **F8** at any time.
+2. **Download the zip for your game** from the [latest release](https://github.com/B-Man-AltF4/GordianQoL/releases/latest). Look in the game folder:
+   - it has `UnityCrashHandler32.exe` (the GOG version does): download `GordianQoL-<version>-Windows-32bit.zip`
+   - it has `UnityCrashHandler64.exe`: download `GordianQoL-<version>-Windows-64bit.zip`
+3. **Copy everything from the zip into the game folder** (say yes if Windows asks to replace files). You should now see `winhttp.dll` and a `BepInEx` folder next to `GordianQuest.exe`.
+4. **Start the game.** Click **Mods** in the top-right corner of the main menu, or press **F9** at any time.
 
    ![The Mods button in the top-right corner of the Gordian Quest main menu](docs/screenshots/main-menu-mods-button.png)
 
-To **update**, close the game and extract the new zip over the old one. Your settings are kept.
+No Mods button? You most likely have the other (32-bit/64-bit) zip; copy the right one over it.
+
+To **update**, close the game and copy the new zip's contents over the old ones. Your settings are kept. Already using BepInEx for other mods? Copying the zip over it is fine: it's the official BepInEx 5.4.23.5, and your other mods stay as they are.
 
 ### Check the download
 
@@ -32,14 +47,15 @@ Each release lists the SHA-256 hash of every file, and the hashes are also in th
 Get-FileHash .\GordianQoL-*.zip -Algorithm SHA256
 ```
 
-The `Hash` it prints must match the one on the release page. If it doesn't, don't use the file; download it again.
+The `Hash` it prints must match the one on the release page. If it doesn't, don't use the file; download it again. The BepInEx files inside are byte-for-byte the official [BepInEx 5.4.23.5 release](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.5); the release script refuses to package them unless their SHA-256 matches the one GitHub publishes.
 
 ### Install on Linux or Steam Deck
 
-Follow the same steps, then tell Wine or Proton to load BepInEx's `winhttp.dll`:
+Gordian Quest has no native Linux version: Proton or Wine runs the Windows game, so the Windows download is the right one. Follow the same steps (pick the zip the same way), then tell Proton or Wine to load BepInEx's `winhttp.dll`. Without this, the game starts without the mod:
 
-- **Steam (Proton):** set the game's launch options to `WINEDLLOVERRIDES="winhttp=n,b" %command%`
-- **Lutris:** Configure → Runner options → DLL overrides → add `winhttp` = `n,b`
+- **Steam (Proton), including Steam Deck:** right-click the game → **Properties** → **Launch Options**, and enter `WINEDLLOVERRIDES="winhttp=n,b" %command%`
+- **GOG through Lutris:** Configure → Runner options → DLL overrides → add `winhttp` = `n,b`
+- **GOG through Heroic or plain Wine:** add the DLL override `winhttp` = `n,b` (Heroic: game settings → Wine → environment variable `WINEDLLOVERRIDES` = `winhttp=n,b`; Wine: `winecfg` → Libraries)
 
 To check a download, run `sha256sum -c --ignore-missing SHA256SUMS.txt` in the folder you downloaded the files to.
 
@@ -49,15 +65,15 @@ Remove those DLLs. GordianQoL includes all three. If it finds one of them still 
 
 ## Mod menu
 
-Click **Mods** in the top-right corner of the main menu, or press **F8** at any time, including mid-run. The menu has four tabs: Quality of Life, Loot, XP and Solo. Each feature has an on/off switch, and the numbers are set with sliders and +/- buttons. Changes apply immediately (loot changes from the next reward screen) and are saved automatically, so you don't need to restart the game. Each tab has a **Set to Default (vanilla settings)** button that puts its features back to how the unmodded game plays.
+Click **Mods** in the top-right corner of the main menu, or press **F9** at any time, including mid-run. (Not F8: that key opens the game's own bug-report form, which sends a report to the game's developers.) At the top are two **presets**: **Vanilla** (everything as in the normal game) and **Dad mode** (everything generous: 4x loot and gold, the Crafter Enchantress, bigger bags, more Fate and Supplies, 12-hour camps, more choices and the damage previews on health bars; the XP and solo boosts stay off). One click sets every tab; **Undo** puts back what you had, and you can still change any setting afterwards. Below them, the menu has four tabs: Quality of Life, Loot, XP and Solo. Each feature has an on/off switch, and the numbers are set with sliders and +/- buttons. Changes apply immediately (loot changes from the next reward screen) and are saved automatically, so you don't need to restart the game. Each tab has a **Set to Default (vanilla settings)** button that puts its features back to how the unmodded game plays.
 
-**Quality of Life**
+**Quality of Life** (scrolled down; above this are the camp, skill redraw, inventory and mass salvage settings)
 
-![The Quality of Life tab: Rote Mastery at every camp and its exhaustion, gold redraws with their cost and limit, and the inventory and stash limits](docs/screenshots/menu-quality-of-life.png)
+![The Quality of Life tab: the Supplies limit, the Enchantress mode (Vanilla, Pick 1 of 3 or Crafter) with the Crafter price, the game-style panel switch, the socket crafter, the combat health bar previews and the gamble vendor's reroll price](docs/screenshots/menu-quality-of-life.png)
 
 **Loot**
 
-![The Loot tab: the main loot level, a loot level for each fight type, the gold multiplier, and the reward screen options](docs/screenshots/menu-loot.png)
+![The Loot tab: the main loot level set to Dad mode (4x), a loot level for each fight type, the gold multiplier, the reward screen options and 5 pick-an-item choices](docs/screenshots/menu-loot.png)
 
 **XP**
 
@@ -74,6 +90,35 @@ Click **Mods** in the top-right corner of the main menu, or press **F8** at any 
 - **Rote Mastery exhaustion.** Choose how much Exhaustion Rote Mastery costs, from 0 to 5 (vanilla 3). This applies at every camp, and the activity's description shows the number you set.
 - **Gold redraws.** When you pick a new skill, you normally get 2 redraws at 1 Fate each. After those, the Redraw button keeps working for gold: 50 by default, adjustable from 50 to 1,000. You get 3 gold redraws per skill pick by default (up to 20, or unlimited). In **Dad mode** they're unlimited, as long as you have the gold.
 - **Bigger inventory and stash.** Raise how much you can carry from the vanilla 200 to 300, 400, 500, 1,000, 2,000 or 5,000 items, and the town stash from 300 to 500, 1,000, 2,000 or 5,000. This applies in both Campaign and Realm mode.
+- **Select All in the stash.** Two buttons at the top of the town stash screen select every item shown on the inventory or the stash side (click again to clear). Then press the game's **Transfer** button as usual. Equipped, key and currency items are never selected.
+- **Mass salvage at the blacksmith.** On the blacksmith's Salvage screen, a Mass salvage window opens under the blacksmith's service tabs (drag it anywhere). Pick any mix of rarities (**Common** grey, **Magic** green, **Rare** blue) and tiers (**T1** to **T5**). An item goes when both its rarity and its tier are picked, so Common + T1 means "all grey T1 items". Picking only rarities means every tier, and only tiers means every rarity. A separate button salvages **everything marked as junk**. Every button shows how many items it would take. A confirmation window then shows the items as pictures (rarity-coloured frame, tier in the corner) and the materials you get, also as pictures. Hover over an item to read its full description (affixes, sockets, what it salvages into) for a last check, and click an item to keep it out of the salvage. Nothing happens until you confirm. **Keep items with filled sockets** is ticked by default: items with a rune or skill socketed are left alone, because salvaging destroys whatever is socketed. Legendary items and loose runes are never mass-salvaged (unless you marked them as junk), and equipped items and the stash are never touched. The salvage itself is the game's own, so materials, artifact bonuses and achievements work as usual.
+- **Longer quick camps.** Give quick camps up to 12 hours instead of 5, enough for Rote Mastery plus other activities. Campsites stay at 12 hours.
+- **More skill choices.** Up to 2 extra cards to choose from when you learn or exchange a skill. Redraws keep the same number.
+- **Higher Fate and Supplies limits.** Raise how much Fate (up to +10) and Supplies (up to +50) you can hold, so pickups aren't wasted at the cap.
+
+  ![The game's top bar showing Supplies 75/75 and Fate 4/13 with the +50 Supplies and +10 Fate limits](docs/screenshots/fate-supplies-caps.png)
+- **Flat gamble reroll price.** The gamble vendor's reroll normally costs 25 gold and grows 4x each time (25, 100, 400, 1,600…). Set one fixed price instead (25 to 1,000).
+- **Enchantress modes.** Choose how the Enchantress works (F9 menu, Quality of Life tab). A panel appears beside her while an item is on her table. The item's tier never changes in any mode.
+
+  | Mode | Enchant | Refine / values | Price |
+  |---|---|---|---|
+  | **Vanilla** | One random affix | Refine Legendary rerolls every value (can go down) | The game's |
+  | **Pick 1 of 3** (default) | 3 random affixes, you choose one. Pay to reroll the 3; rerolls never repeat an affix until you've seen every one the item can get | Refine Legendary only raises values: each keeps the better of its old and new roll | The game's; rerolls 1x–4x the enchant price |
+  | **Crafter** | Choose any affix the item can have, up to 2 prefixes + 2 suffixes. It starts at the tier's base value. Remove single affixes | Forge any value +1 at a time, up to the best roll for the item's tier | The game's prices x2 (adjustable up to x4) |
+
+  **Augment in Crafter mode.** Pick the bonus (the slot's augment list, such as Talents, or an extra prefix), then either pick the downside you accept or take none. With a downside it costs the game's price (20 gold + 3 Augur's Orbs); with no downside it costs the game's price x the Crafter multiplier x 2 (4x by default). The downside's size rolls in its range as in the game; the bonus starts at its base value and can be forged up. As in the game, a new augment replaces the old one. In the other modes Augment is the game's own (50% chance of a downside).
+
+  A new affix in Crafter mode starts at the base value for the item's tier (for example, *Start battles with X Critical* starts at 1 on a T1 item and 3 on a T3 item), and you forge it +1 at a time up to the best roll for that tier (4 at T1, 8 at T3). Forging has no game price to copy, so it costs 10 gold + 1 Rare Crystal per +1 (50 gold + 1 Soul Spark on legendaries), times the Crafter multiplier. Greatswords get two-handed weapon affixes in the mod's modes (the game gives them belt prefixes by mistake).
+- **Preview and Options windows.** Next to the Enchantress and the socket crafter, two windows open:
+  - **Preview** shows the item as it will be with everything you've planned: new lines, changed values (e.g. `4 → 6`) and removed lines are marked, and you can forge (+1 / Max) or remove lines right there. The planned changes, the total price (and what you have) and **Confirm** sit at the bottom. Nothing is spent until you confirm; × takes any single change back.
+  - **Options** lists what you can add, in tabs (Prefixes / Suffixes / Augment, the 3 choices, or sockets). Your current choice is highlighted, and once a slot is full the other options are greyed out until you take a choice back, so it's always clear what you can still pick.
+  - Augment downsides are rolled when you pick them, so the preview is exactly what you get. Pick 1 of 3 rerolls are paid right away, and Refine Legendary runs from the game's own Craft button.
+  - The Preview sits right next to the Options window, tops lined up; both windows can be dragged.
+- **Game-style panels.** The windows use the game's own frame and socket icons, borrowed from the running game (nothing is copied into the mod). Turn it off in the menu for the mod's plain look.
+- **Socket crafter: choose your sockets.** The game's "Make 1 socket Red/Green/Blue/White" recolours a *random* rune socket, so on items with 2–3 sockets it often hits the wrong one. With this on, a panel beside the socket crafter lets you pick the socket. You can also **add sockets one at a time, up to 3 on any item** (rings and amulets normally get 1): a rune socket in the colour you choose, or a skill socket of the type you choose (on items that can have skill sockets; up to 2 on two-handed items and body armour, otherwise 1). Prices are the game's own (Roll Sockets for adding, the recolour crafts for colours) times a multiplier, 2x by default; each added socket costs more than the last. The game's own Roll buttons still work as before. 3 is the most sockets the item card can show, so the mod never goes past it.
+- **Incoming damage overlay.** On your turn in a fight, the part of each hero's health bar that the enemies' shown intents will take away before that hero's next turn is darkened and pulses (only enemies that come before the hero in the turn order count), with small gold notches on the bar's edges where the hero's health will end up. It sits just before the game's own mark for Burn, Poison and other damage-over-time at the end of the bar. When the attacks would kill the hero, a skull and crossbones appears to the left of the bar (left of the Guard shield, if shown) and the bar gets a pulsing red frame; both turn orange when it's the damage-over-time at the start of the hero's next turn that would finish them. It counts Guard (including Accurate attacks and Armor), resistances, Piercing, Tough, Avert and Invulnerable, the way the game applies them when a hit lands. Hover a health bar for the numbers and the damage from each enemy. Concealed intents stay hidden. It only reads the game; it never changes a fight. It follows the enemies' current intents, which can change when you move or act. It is worked out again right after each card you play, when the game has the enemies pick their intents again.
+- **Damage preview on enemies.** While you aim a damage card, each unit it would hit gets the same darkened segment on its health bar for the health it would lose, with the skull and red frame when the card would kill it. Unlike the game's own number over the target, it counts the target's Guard (and Armor) as well as resistances, Piercing, Tough, Avert and Invulnerable. Hover the bar for the numbers.
+- Selling all your junk at once is already in the game: at a vendor's Sell tab, switch on the **Junk** filter and press Sell.
 
 ### 2. Loot levels
 
@@ -96,6 +141,8 @@ One round of extra rewards per fight:
 | Boss / Realm boss | 1 pick-an-item from all items, a tier 2 rune and a party item; 50% attuned gem; 30% tome |
 | Raid | 1 tier 2 rune and 1 party item |
 
+**Reward screen extras.** "Pick an item" rewards can offer 4 or 5 items to choose from instead of 3. **Take All** can always be available: the game normally hides it until every "pick an item" reward is opened, and with this on each unopened one gives a random item.
+
 **No more lost loot.** The reward screen only has room for 8 rewards. In the base game, anything beyond 8 silently disappears. With this mod those rewards go to your inventory, and a popup shows what you got. On Lots and DadMode many fights give more than 8 rewards, so expect the popup often. The game's own rewards (including map boons, artifact bonuses and trap rewards) are always shown first. Extra loot only fills the slots that are left, so it never takes a slot from them.
 
 ### 3. XP (off by default)
@@ -110,7 +157,7 @@ The easiest way to change settings is the in-game mod menu. The menu saves to `B
 
 | Section | Setting | Default |
 |---|---|---|
-| 0. Mod Menu | `Hotkey` | F8 |
+| 0. Mod Menu | `Hotkey` | F9 (older versions used F8, which clashed with the game's bug reporter; it's moved to F9 automatically) |
 | | `ShowButtonOnMainMenu` | true |
 | 1. Quality of Life | `RoteMasteryAtQuickCamps` | true |
 | | `RoteMasteryExhaustion` (0–5) | 3 |
@@ -119,12 +166,27 @@ The easiest way to change settings is the in-game mod menu. The menu saves to `B
 | | `MaxGoldRedraws` (0 to 20; 0 = unlimited; DadMode is always unlimited) | 3 |
 | | `InventoryLimit` (200 / 300 / 400 / 500 / 1000 / 2000 / 5000) | 200 |
 | | `StashLimit` (300 / 500 / 1000 / 2000 / 5000) | 300 |
+| | `StashSelectAllButtons` | true |
+| | `MassSalvage` | true |
+| | `MassSalvageIncludeFilledSockets` (also salvage items with a rune or skill socketed) | false |
+| | `QuickCampHours` (5 to 12) | 5 |
+| | `ExtraSkillChoices` (0 to 2) | 0 |
+| | `ExtraFateCap` (0 to 10) / `ExtraSuppliesCap` (0 to 50) | 0 / 0 |
+| | `GambleFlatRerollCost` / `GambleRerollCost` (25 to 1000) | false / 25 |
+| | `EnchantressMode` (Vanilla / PickOneOfThree / Crafter) | PickOneOfThree |
+| | `EnchantRerollCostMultiplier` (1 to 4) / `CrafterCostMultiplier` (2 to 4) | 1 / 2 |
+| | `SocketCrafterChoose` / `SocketCostMultiplier` (1 to 4) | true / 2 |
+| | `CraftingPanelGameArt` | true |
+| | `IncomingDamageOverlay` | true |
+| | `DamagePreviewOnEnemies` | true |
 | 2. Loot | `Enabled` | true |
 | | `LootLevel` (Vanilla / Normal / Lots / DadMode) | Normal |
 | | `GoldMultiplier` (0 = follow each fight's loot level, or 1 to 10) | 0 |
 | | `Level_NormalBattle`, `Level_Elite`, `Level_BigBattle`, `Level_Boss`, `Level_RealmBoss`, `Level_Raid`, `Level_Exploration` (Default / Vanilla / Normal / Lots / DadMode) | Default |
 | | `OverflowFix` | true |
 | | `OverflowPopup` | true |
+| | `PickAnItemChoices` (3 to 5) | 3 |
+| | `TakeAllAlwaysAvailable` | true |
 | 3. XP | `Enabled` | false |
 | | `Multiplier` (0.1 to 10) | 1.5 |
 | 4. Solo Realm Mode | `Enabled` | false |
@@ -141,18 +203,20 @@ GordianQoL is built so that a problem in the mod can't take the game down with i
 
 ## Compatibility
 
-- Built against Gordian Quest 1.3.7 (Unity 2021.3). If a different game version is missing something a feature needs, that feature turns itself off and writes a warning to `BepInEx\LogOutput.log`. The other features and the game itself are unaffected.
+- One DLL for all PC versions. Tested with Gordian Quest **1.3.7** (GOG, Unity 2021.3.6) and **1.4.3** (Steam, Unity 2021.3.28), on Windows and on Linux through Proton/Wine. At startup the mod writes the game version it found to `BepInEx\LogOutput.log` (`Game version: ...`), and the mod menu shows it next to the mod's version.
+- On any other game version, each feature first checks that everything it needs is there. A feature that doesn't fit turns itself off and writes a warning to `BepInEx\LogOutput.log`. The other features and the game itself are unaffected.
 - The DLL works with both the 32-bit and the 64-bit version of BepInEx; install the BepInEx that matches your game (see step 2 of the install).
 - If you uninstall the mod while holding more items than the vanilla limits, nothing is deleted. You just can't buy items or take things out of the stash until you're back under 200 items carried or 300 stored.
 - PC only. Mobile and console versions can't load mods.
+- **Crash report when quitting:** with BepInEx installed, the game may show or log a crash at the very moment it closes. This is a known BepInEx issue that happens even with no plugins at all ([BepInEx #398](https://github.com/BepInEx/BepInEx/issues/398), [#290](https://github.com/BepInEx/BepInEx/issues/290)). It happens during shutdown, after the game has saved, so your progress isn't affected.
 
 ## Uninstall
 
-Delete `BepInEx\plugins\GordianQoL.dll` (and `BepInEx\config\gordianquest.qol.cfg` if you like).
+Delete `winhttp.dll`, `doorstop_config.ini`, `.doorstop_version` and the `BepInEx` folder from the game folder. If you use other BepInEx mods, keep those and delete just `BepInEx\plugins\GordianQoL.dll` (and `BepInEx\config\gordianquest.qol.cfg` if you like).
 
 ## Building from source
 
-Most players don't need this: the [Releases](https://github.com/B-Man-AltF4/GordianQoL/releases/latest) page has the ready-made DLL. To build it yourself, you need the game installed with BepInEx 5 (see [Install on Windows](#install-on-windows)).
+Most players don't need this: the [Releases](https://github.com/B-Man-AltF4/GordianQoL/releases/latest) page has the ready-made download. To build it yourself, you need the game installed with the mod (see [Install on Windows](#install-on-windows)), because the build uses the game's and BepInEx's DLLs.
 
 ### On Windows (PowerShell)
 
@@ -175,8 +239,14 @@ You need Mono's C# compiler (`csc`, part of the `mono` package).
 
 ```sh
 GQ_DIR="/path/to/Gordian Quest" ./build.sh           # builds bin/GordianQoL.dll
-GQ_DIR="/path/to/Gordian Quest" ./build.sh install   # builds it and copies it into the game's BepInEx/plugins
+GQ_DIR="/path/to/Gordian Quest" ./build.sh check     # builds it and test-applies every feature to each game copy found
+GQ_DIR="/path/to/Gordian Quest" ./build.sh install   # builds it and copies it into BepInEx/plugins of each game copy found
+GQ_DIR="/path/to/Gordian Quest" ./build.sh release   # builds it and packages the download zips into release/<version>/
 ```
+
+`release` makes the two download zips (32-bit and 64-bit), each with BepInEx 5.4.23.5, the DLL in `BepInEx/plugins`, a read-me and the third-party licenses (`third-party/`), plus `SHA256SUMS.txt`. It downloads the official BepInEx zips once (into `release/cache/`) and stops if their SHA-256 doesn't match the pinned value. The zips are deterministic too: building the same source again gives byte-identical zips.
+
+`check` and `install` work on every copy of the game they find: `GQ_DIR`, the Steam copy in each Steam library, and any extra folders you list in `GQ_DIRS` (separated by `:`). `check` runs `tools/PatchCheck.cs` with Mono outside the game: it runs the mod's startup check and really applies every patch to that game version, so a build can be checked against both the GOG and the Steam version without playing. It can't test what happens in play.
 
 The script compiles against the game's own DLLs (`GordianQuest_Data/Managed`) and BepInEx's (`BepInEx/core`). Those DLLs aren't included in this repository. If you keep the repository in `<game folder>/mods-src/GordianQoL`, you can leave out `GQ_DIR` (or `-GameDir` on Windows). On Linux, a game that's already running keeps the old version until you restart it.
 
