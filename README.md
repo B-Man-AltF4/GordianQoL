@@ -26,66 +26,49 @@ One DLL with its own in-game settings menu. It adds quality-of-life changes, adj
 
 ## Install
 
-The download is ready to use: it includes [BepInEx 5](https://github.com/BepInEx/BepInEx), the open-source mod loader GordianQoL runs on, so there's nothing else to download or set up.
+The download includes [BepInEx 5](https://github.com/BepInEx/BepInEx), the open-source mod loader GordianQoL runs on, so there's nothing else to download or set up.
 
-**Which zip?** Both the Steam and the GOG version of Gordian Quest are 32-bit, so download **`GordianQoL-<version>-Windows-32bit.zip`** from the [latest release](https://github.com/B-Man-AltF4/GordianQoL/releases/latest). This is also the right download on Linux and Steam Deck. (Only if your game folder has `UnityCrashHandler64.exe` instead of `UnityCrashHandler32.exe` do you need the 64-bit zip.)
+1. **Download** `GordianQoL-<version>-Windows-32bit.zip` from the [latest release](https://github.com/B-Man-AltF4/GordianQoL/releases/latest). This is the right zip for both Steam and GOG, on Windows, Linux and Steam Deck.
+2. **Copy everything inside the zip into your game folder** (say yes if asked to replace files):
 
-Pick the steps for your copy of the game:
+   | Your game | Game folder |
+   |---|---|
+   | Steam on Windows | `C:\Program Files (x86)\Steam\steamapps\common\GordianQuest` |
+   | Steam on Linux or Steam Deck | `~/.local/share/Steam/steamapps/common/GordianQuest` (Steam Deck: in Desktop Mode) |
+   | GOG on Windows | `C:\GOG Games\Gordian Quest` |
+   | GOG on Linux (Lutris, Heroic) | the folder you installed the game to |
 
-- [Steam on Windows](#steam-on-windows)
-- [Steam on Linux or Steam Deck](#steam-on-linux-or-steam-deck)
-- [GOG on Windows](#gog-on-windows)
-- [GOG on Linux (Lutris, Heroic or Wine)](#gog-on-linux-lutris-heroic-or-wine)
+   Installed somewhere else? Steam: right-click **Gordian Quest** → **Manage** → **Browse local files**. GOG Galaxy: the settings icon next to **Play** → **Manage installation** → **Show folder**. Lutris: right-click the game → **Browse files**.
 
-### Steam on Windows
-
-1. **Open the game folder.** In your Steam Library, right-click **Gordian Quest** → **Manage** → **Browse local files**. This opens the folder with `GordianQuest.exe` (usually `C:\Program Files (x86)\Steam\steamapps\common\GordianQuest`).
-2. **Download** `GordianQoL-<version>-Windows-32bit.zip`.
-3. **Copy everything from the zip into the game folder** (say yes if Windows asks to replace files). You should now see `winhttp.dll` and a `BepInEx` folder next to `GordianQuest.exe`.
-4. **Start the game from Steam** as usual. Click **Mods** in the top-right corner of the main menu, or press **F9** at any time.
-
-### Steam on Linux or Steam Deck
-
-Gordian Quest has no native Linux version: Steam runs the Windows game through Proton, so the Windows download is the right one.
-
-1. **Open the game folder.** On Steam Deck, switch to **Desktop Mode** first. In Steam, right-click **Gordian Quest** → **Manage** → **Browse local files**. This opens the folder with `GordianQuest.exe` (usually `~/.local/share/Steam/steamapps/common/GordianQuest`).
-2. **Download** `GordianQoL-<version>-Windows-32bit.zip`.
-3. **Extract everything from the zip into the game folder**, replacing files if asked. You should now see `winhttp.dll` and a `BepInEx` folder next to `GordianQuest.exe`.
-4. **Set the launch option.** Right-click **Gordian Quest** → **Properties** → **General** → **Launch Options**, and enter:
-
-   ```
-   WINEDLLOVERRIDES="winhttp=n,b" %command%
-   ```
-
-   This tells Proton to load BepInEx. Without it, the game starts without the mod.
-5. **Start the game** (on Steam Deck you can go back to Game Mode). Click **Mods** in the top-right corner of the main menu, or press **F9**.
-
-### GOG on Windows
-
-1. **Open the game folder**, the one that contains `GordianQuest.exe`. In GOG Galaxy: open the game → the settings icon next to **Play** → **Manage installation** → **Show folder**. Installed without Galaxy, it is usually `C:\GOG Games\Gordian Quest`.
-2. **Download** `GordianQoL-<version>-Windows-32bit.zip`.
-3. **Copy everything from the zip into the game folder** (say yes if Windows asks to replace files). You should now see `winhttp.dll` and a `BepInEx` folder next to `GordianQuest.exe`.
+3. **Linux or Steam Deck only:** [set one launch option](#linux-and-steam-deck-one-extra-step) so Proton or Wine loads the mod. On Windows, skip this.
 4. **Start the game.** Click **Mods** in the top-right corner of the main menu, or press **F9** at any time.
 
-### GOG on Linux (Lutris, Heroic or Wine)
+![Before and after: the game folder (GordianQuest_Data, MonoBleedingEdge, GordianQuest.exe, UnityCrashHandler32.exe, UnityPlayer.dll), plus everything inside the zip (the BepInEx folder, .doorstop_version, changelog.txt, doorstop_config.ini, GordianQoL-README.txt, winhttp.dll), gives the game folder with those six items added next to GordianQuest.exe](docs/screenshots/install-folder-before-after.png)
 
-1. **Open the game folder**, the one that contains `GordianQuest.exe` (in Lutris: right-click the game → **Browse files**).
-2. **Download** `GordianQoL-<version>-Windows-32bit.zip`.
-3. **Extract everything from the zip into the game folder**, replacing files if asked. You should now see `winhttp.dll` and a `BepInEx` folder next to `GordianQuest.exe`.
-4. **Tell Wine to load BepInEx's `winhttp.dll`.** Without this, the game starts without the mod.
-   - **Lutris:** right-click the game → **Configure** → **Runner options** → **DLL overrides** → add `winhttp` with the value `n,b` → **Save**.
-   - **Heroic:** the game's settings → **Advanced** → **Environment Variables** → add `WINEDLLOVERRIDES` with the value `winhttp=n,b`.
-   - **Plain Wine:** run `winecfg` → **Libraries** → add `winhttp` → **Edit** → **Native then Builtin**.
-5. **Start the game.** Click **Mods** in the top-right corner of the main menu, or press **F9** at any time.
+The zip's files go **directly next to `GordianQuest.exe`**, not into a subfolder of their own. The GOG folder has a few more files than the Steam one (`Galaxy.dll`, `unins000.exe` and others); that's normal.
+
+### Linux and Steam Deck: one extra step
+
+Gordian Quest has no native Linux version: Proton or Wine runs the Windows game, so the Windows zip is the right one. You only have to tell Proton or Wine to load the mod's `winhttp.dll`. Without this, the game starts without the mod.
+
+- **Steam (Proton), including Steam Deck:** right-click **Gordian Quest** → **Properties** → **General** → **Launch Options**, and enter:
+
+  ```
+  WINEDLLOVERRIDES="winhttp=n,b" %command%
+  ```
+
+- **Lutris:** right-click the game → **Configure** → **Runner options** → **DLL overrides** → add `winhttp` with the value `n,b` → **Save**.
+- **Heroic:** the game's settings → **Advanced** → **Environment Variables** → add `WINEDLLOVERRIDES` with the value `winhttp=n,b`.
+- **Plain Wine:** run `winecfg` → **Libraries** → add `winhttp` → **Edit** → **Native then Builtin**.
 
 ### After installing
 
 ![The Mods button in the top-right corner of the Gordian Quest main menu](docs/screenshots/main-menu-mods-button.png)
 
 **No Mods button?**
-- On Linux or Steam Deck, check the launch option or DLL override from the steps above first: it's the most common cause.
+- On Linux or Steam Deck, check the [launch option or DLL override](#linux-and-steam-deck-one-extra-step) first: it's the most common cause.
 - Check that `winhttp.dll` and the `BepInEx` folder are directly next to `GordianQuest.exe`, not in a subfolder.
-- If your game folder has `UnityCrashHandler64.exe`, you need the 64-bit zip; copy it over the 32-bit one.
+- If your game folder has `UnityCrashHandler64.exe` instead of `UnityCrashHandler32.exe`, you have a 64-bit build of the game and need the 64-bit zip; copy it over the 32-bit one.
 - After one start, `BepInEx/LogOutput.log` in the game folder should exist and mention GordianQoL. If there is no log at all, BepInEx isn't loading.
 
 To **update**, close the game and copy the new zip's contents over the old ones. Your settings are kept. Already using BepInEx for other mods? Copying the zip over it is fine: it's the official BepInEx 5.4.23.5, and your other mods stay as they are.
@@ -248,7 +231,7 @@ GordianQoL is built so that a problem in the mod can't take the game down with i
 
 - One DLL for all PC versions. Tested with Gordian Quest **1.3.7** (GOG, Unity 2021.3.6) and **1.4.3** (Steam, Unity 2021.3.28), on Windows and on Linux through Proton/Wine. At startup the mod writes the game version it found to `BepInEx\LogOutput.log` (`Game version: ...`), and the mod menu shows it next to the mod's version.
 - On any other game version, each feature first checks that everything it needs is there. A feature that doesn't fit turns itself off and writes a warning to `BepInEx\LogOutput.log`. The other features and the game itself are unaffected.
-- The DLL works with both the 32-bit and the 64-bit version of BepInEx; install the BepInEx that matches your game (see [Which zip?](#install)).
+- The DLL works with both the 32-bit and the 64-bit version of BepInEx; install the BepInEx that matches your game (see [Install](#install)).
 - If you uninstall the mod while holding more items than the vanilla limits, nothing is deleted. You just can't buy items or take things out of the stash until you're back under 200 items carried or 300 stored.
 - PC only. Mobile and console versions can't load mods.
 - **Crash report when quitting:** with BepInEx installed, the game may show or log a crash at the very moment it closes. This is a known BepInEx issue that happens even with no plugins at all ([BepInEx #398](https://github.com/BepInEx/BepInEx/issues/398), [#290](https://github.com/BepInEx/BepInEx/issues/290)). It happens during shutdown, after the game has saved, so your progress isn't affected.
