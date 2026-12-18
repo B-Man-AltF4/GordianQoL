@@ -9,8 +9,11 @@ for it, and writes
 
     GordianQoL-<version>-Windows-64bit.zip / -32bit.zip
 
-containing BepInEx unmodified, BepInEx/plugins/GordianQoL.dll, a short read-me and the
-third-party licenses. Everything in the zip goes straight into the game folder.
+containing only what the game needs: BepInEx's loader (winhttp.dll, doorstop_config.ini) and
+its BepInEx/core DLLs, unmodified, plus BepInEx/plugins/GordianQoL.dll and the third-party
+licenses. BepInEx's changelog, its .doorstop_version marker and the XML documentation of its
+DLLs are left out: nothing reads them at runtime. Everything in the zip goes straight into the
+game folder.
 
 The zips are deterministic: every entry gets the same timestamp (SOURCE_DATE_EPOCH, else the
 last git commit's time), and entries are written in sorted order, so the same inputs always
@@ -35,7 +38,14 @@ BEPINEX = {
               "82f9878551030f54657792c0740d9d51a09500eeae1fba21106b0c441e6732c4"),
 }
 URL = "https://github.com/BepInEx/BepInEx/releases/download/v" + BEPINEX_VERSION + "/"
-HANDLER = {"32bit": "UnityCrashHandler32.exe", "64bit": "UnityCrashHandler64.exe"}
+# Files of the official BepInEx zip that aren't needed to run the game.
+LEFT_OUT = {"changelog.txt", ".doorstop_version"}
+
+
+def needed(path):
+    return path not in LEFT_OUT and not path.lower().endswith(".xml")
+
+
 LICENSES = ["BepInEx-LICENSE.txt", "UnityDoorstop-LICENSE.txt", "HarmonyX-LICENSE.txt",
             "MonoMod-LICENSE.txt", "Mono.Cecil-LICENSE.txt", "THIRD-PARTY-NOTICES.txt"]
 
@@ -85,8 +95,6 @@ def main():
     with open(dll, "rb") as f:
         dll_bytes = f.read()
     third = os.path.join(HERE, "third-party")
-    with open(os.path.join(third, "GordianQoL-README.txt"), encoding="utf-8") as f:
-        readme_template = f.read()
     licenses = {}
     for name in LICENSES:
         with open(os.path.join(third, name), "rb") as f:
@@ -96,23 +104,19 @@ def main():
 
     outputs = []
     for arch in ("64bit", "32bit"):
-        other = "32bit" if arch == "64bit" else "64bit"
         name, expected = BEPINEX[arch]
         source = fetch(name, expected, cache)
 
         files = {}
         with zipfile.ZipFile(source) as z:
             for info in z.infolist():
-                if not info.is_dir():
+                if not info.is_dir() and needed(info.filename):
                     files[info.filename] = z.read(info)
-        if "winhttp.dll" not in files or "BepInEx/core/BepInEx.dll" not in files:
+        if not {"winhttp.dll", "doorstop_config.ini", "BepInEx/core/BepInEx.dll",
+                "BepInEx/core/BepInEx.Preloader.dll"} <= set(files):
             sys.exit("ERROR: " + name + " doesn't look like a BepInEx 5 Windows release.")
         files["BepInEx/plugins/GordianQoL.dll"] = dll_bytes
         files.update(licenses)
-        readme = (readme_template.replace("__VERSION__", version)
-                  .replace("__ARCH__", arch.replace("bit", "-bit")).replace("__OTHERARCH__", other.replace("bit", "-bit"))
-                  .replace("__CRASHHANDLER__", HANDLER[arch]).replace("__OTHERHANDLER__", HANDLER[other]))
-        files["GordianQoL-README.txt"] = readme.replace("\n", "\r\n").encode("utf-8")   # Notepad-friendly
 
         target = os.path.join(out, "GordianQoL-" + version + "-Windows-" + arch + ".zip")
         tmp = target + ".part"

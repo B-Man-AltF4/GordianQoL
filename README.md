@@ -43,9 +43,9 @@ The download includes [BepInEx 5](https://github.com/BepInEx/BepInEx), the open-
 3. **Linux or Steam Deck only:** [set one launch option](#linux-and-steam-deck-one-extra-step) so Proton or Wine loads the mod. On Windows, skip this.
 4. **Start the game.** Click **Mods** in the top-right corner of the main menu, or press **F9** at any time.
 
-![Before and after: the game folder (GordianQuest_Data, MonoBleedingEdge, GordianQuest.exe, UnityCrashHandler32.exe, UnityPlayer.dll), plus everything inside the zip (the BepInEx folder, .doorstop_version, changelog.txt, doorstop_config.ini, GordianQoL-README.txt, winhttp.dll), gives the game folder with those six items added next to GordianQuest.exe](docs/screenshots/install-folder-before-after.png)
+![Before and after: the game folder (GordianQuest_Data, MonoBleedingEdge, GordianQuest.exe, UnityCrashHandler32.exe, UnityPlayer.dll), plus the three items inside the zip (the BepInEx folder, doorstop_config.ini, winhttp.dll), gives the game folder with those three items added next to GordianQuest.exe](docs/screenshots/install-folder-before-after.png)
 
-The zip's files go **directly next to `GordianQuest.exe`**, not into a subfolder of their own. The GOG folder has a few more files than the Steam one (`Galaxy.dll`, `unins000.exe` and others); that's normal.
+The zip holds only what the game needs: `winhttp.dll` and `doorstop_config.ini` start BepInEx when the game launches, and the `BepInEx` folder holds BepInEx itself and the mod (`BepInEx\plugins\GordianQoL.dll`). They go **directly next to `GordianQuest.exe`**, not into a subfolder of their own. The GOG folder has a few more files than the Steam one (`Galaxy.dll`, `unins000.exe` and others); that's normal.
 
 ### Linux and Steam Deck: one extra step
 
@@ -83,7 +83,7 @@ Get-FileHash .\GordianQoL-*.zip -Algorithm SHA256
 
 The `Hash` it prints must match the one on the release page. If it doesn't, don't use the file; download it again. On Linux or Steam Deck, put `SHA256SUMS.txt` next to the zip and run `sha256sum -c --ignore-missing SHA256SUMS.txt`.
 
-The BepInEx files inside are byte-for-byte the official [BepInEx 5.4.23.5 release](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.5); the release script refuses to package them unless their SHA-256 matches the one GitHub publishes.
+The BepInEx files inside are byte-for-byte the files of the official [BepInEx 5.4.23.5 release](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.5); the release script refuses to package them unless their SHA-256 matches the one GitHub publishes.
 
 ### Coming from MoreLoot, XPMod or SoloMod?
 
@@ -238,7 +238,7 @@ GordianQoL is built so that a problem in the mod can't take the game down with i
 
 ## Uninstall
 
-Delete `winhttp.dll`, `doorstop_config.ini`, `.doorstop_version` and the `BepInEx` folder from the game folder. If you use other BepInEx mods, keep those and delete just `BepInEx\plugins\GordianQoL.dll` (and `BepInEx\config\gordianquest.qol.cfg` if you like).
+Delete `winhttp.dll`, `doorstop_config.ini` and the `BepInEx` folder from the game folder (and `.doorstop_version`, `changelog.txt` and `GordianQoL-README.txt` if you installed from an older download). If you use other BepInEx mods, keep those and delete just `BepInEx\plugins\GordianQoL.dll` (and `BepInEx\config\gordianquest.qol.cfg` if you like).
 
 ## Building from source
 
